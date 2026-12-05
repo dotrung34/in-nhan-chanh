@@ -99,43 +99,4 @@
 <body>
   <div class="toolbar">
     <button class="btn-print" onclick="window.print()">🖨️ IN NHÃN / LƯU FILE PDF</button>
-    <span id="layout-badge" style="font-size: 13px;">Khổ A4</span>
-  </div>
-
-  <div class="sheet-a4" id="print-container">Đang tải dữ liệu nhãn chành...</div>
-
-  <script>
-    function getParam(name) {
-      var search = window.location.search || "";
-      if (!search && window.location.hash && window.location.hash.indexOf("?") !== -1) {
-        search = window.location.hash.slice(window.location.hash.indexOf("?"));
-      }
-      var query = search.replace(/^\?/, "");
-      if (!query) return "";
-      var pairs = query.split("&");
-      for (var i = 0; i < pairs.length; i++) {
-        var idx = pairs[i].indexOf("=");
-        if (idx === -1) continue;
-        var k = decodeURIComponent(pairs[i].slice(0, idx).replace(/\+/g, " "));
-        if (k === name) {
-          var rawVal = pairs[i].slice(idx + 1).replace(/\+/g, " ");
-          try {
-            return decodeURIComponent(rawVal).replace(/[\r\n]+/g, " ").trim();
-          } catch (e) {
-            return rawVal.replace(/[\r\n]+/g, " ").trim();
-          }
-        }
-      }
-      return "";
-    }
-
-    function esc(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function init() {
-      var container = document.
+    <span id="layout-badge" style="font-size: 13px;">Khổ A
