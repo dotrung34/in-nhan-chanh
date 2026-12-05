@@ -1,62 +1,211 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>In Nhãn Chành</title>
+  <style id="dynamic-page-style">
+    @page { size: A4 portrait; margin: 7mm 10mm; }
+  </style>
   <style>
-    @page { size: A4; margin: 8mm; }
-    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f0f0f0; }
-    .no-print { text-align: center; padding: 12px; background: #1e293b; color: #fff; position: sticky; top: 0; }
-    .btn { padding: 10px 20px; font-size: 16px; font-weight: bold; cursor: pointer; background: #0284c7; color: #fff; border: none; border-radius: 6px; }
-    .page { width: 210mm; min-height: 297mm; margin: 10px auto; background: #fff; padding: 8mm; box-sizing: border-box; }
-    .label-box { border: 2px solid #000; padding: 10px 14px; margin-bottom: 8mm; page-break-inside: avoid; }
-    .header { font-size: 12px; border-bottom: 1px solid #000; padding-bottom: 4px; margin-bottom: 6px; display: flex; justify-content: space-between; }
-    .customer { font-size: 20px; font-weight: bold; margin: 4px 0; text-transform: uppercase; }
-    .info { font-size: 14px; margin: 3px 0; }
-    .chanh-box { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #000; font-size: 15px; font-weight: bold; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 0;
+      color: #000;
+      background: #f0f2f5;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .btn-print {
+      padding: 10px 22px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+    }
+    .btn-print:active { background: #0369a1; }
+    .sheet-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 12px auto;
+      background: #fff;
+      padding: 7mm 10mm;
+      box-sizing: border-box;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .sheet-a4.layout-5 {
+      padding: 5mm 10mm;
+    }
+
+    /* ================= BỐ CỤC 4 NHÃN / TỜ A4 ================= */
+    .label-box {
+      height: 66mm;
+      border-bottom: 1.5px solid #000;
+      padding: 2.5mm 0;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .label-box:last-child { border-bottom: none; }
+    .header-row { display: flex; justify-content: space-between; align-items: flex-start; }
+    .sender-title { font-size: 13.5px; }
+    .sender-sub { font-size: 11.5px; font-weight: bold; margin-left: 20px; margin-top: 2px; line-height: 1.35; }
+    .qr-box { text-align: center; width: 85px; flex-shrink: 0; }
+    .qr-box img { width: 64px; height: 64px; }
+    .qr-caption { font-size: 10px; font-style: italic; margin-top: 1px; }
+    .receiver-label { font-size: 13px; font-weight: bold; margin-top: -6px; }
+    .receiver-name { text-align: center; font-size: 22px; font-weight: 900; margin: 1px 0; text-transform: uppercase; }
+    .receiver-address { text-align: center; font-size: 12.5px; font-weight: bold; text-transform: uppercase; }
+    .receiver-contact { text-align: center; font-size: 12.5px; font-weight: bold; margin: 1px 0; text-transform: uppercase; }
+    .chanh-row { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+    .truck-icon { width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; }
+    .chanh-text { font-size: 12px; font-weight: bold; line-height: 1.3; text-transform: uppercase; }
+
+    /* ================= BỐ CỤC 5 NHÃN / TỜ A4 ================= */
+    .layout-5 .label-box {
+      height: 54.5mm;
+      padding: 1.5mm 0;
+      overflow: hidden;
+    }
+    .layout-5 .sender-title { font-size: 12px; }
+    .layout-5 .sender-sub { font-size: 10px; margin-left: 16px; margin-top: 1px; line-height: 1.22; }
+    .layout-5 .qr-box { width: 74px; }
+    .layout-5 .qr-box img { width: 50px; height: 50px; }
+    .layout-5 .qr-caption { font-size: 9px; margin-top: 0; }
+    .layout-5 .receiver-label { font-size: 11.5px; margin-top: -5px; }
+    .layout-5 .receiver-name { font-size: 18.5px; margin: 0; line-height: 1.15; }
+    .layout-5 .receiver-address { font-size: 11px; line-height: 1.2; }
+    .layout-5 .receiver-contact { font-size: 11px; margin: 0; line-height: 1.2; }
+    .layout-5 .chanh-row { gap: 8px; margin-top: 1px; }
+    .layout-5 .truck-icon { width: 21px; height: 21px; }
+    .layout-5 .chanh-text { font-size: 10.5px; line-height: 1.2; }
+
+    /* ================= CHẾ ĐỘ IN THỰC TẾ TRÊN ĐIỆN THOẠI / PC ================= */
     @media print {
       body { background: #fff; }
-      .no-print { display: none; }
-      .page { margin: 0; padding: 0; width: 100%; }
+      .toolbar { display: none !important; }
+      .sheet-a4 {
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 0 !important;
+        box-shadow: none;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="no-print">
-    <button class="btn" onclick="window.print()">🖨️ IN NHÃN / LƯU PDF</button>
+  <div class="toolbar">
+    <button class="btn-print" onclick="window.print()">🖨️ IN NHÃN / LƯU FILE PDF</button>
+    <span id="layout-badge" style="font-size: 13px; opacity: 0.9;"></span>
   </div>
-  <div class="page" id="container"></div>
+
+  <div class="sheet-a4" id="print-container"></div>
 
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const count = parseInt(params.get('so_to')) || 4;
-    const tenKH = params.get('ten_kh') || '';
-    const diaChiKH = params.get('dc_kh') || '';
-    const sdtKH = params.get('dt_kh') || '';
-    const tenChanh = params.get('ten_chanh') || '';
-    const diaChiChanh = params.get('dc_chanh') || '';
-    const sdtChanh = params.get('dt_chanh') || '';
+    (function() {
+      const params = new URLSearchParams(window.location.search);
 
-    const container = document.getElementById('container');
-    for (let i = 1; i <= count; i++) {
-      container.innerHTML += `
-        <div class="label-box">
-          <div class="header">
-            <span><strong>ĐƠN VỊ GỬI:</strong> CTY CP SÁCH & TBGD MIỀN NAM</span>
-            <span>Kiện: ${i} / ${count}</span>
-          </div>
-          <div class="customer">NGƯỜI NHẬN: ${tenKH}</div>
-          <div class="info"><strong>Địa chỉ:</strong> ${diaChiKH}</div>
-          <div class="info"><strong>Điện thoại:</strong> ${sdtKH}</div>
-          <div class="chanh-box">
-            CHÀNH XE: ${tenChanh} — ĐT: ${sdtChanh}<br>
-            <span style="font-weight:normal; font-size:13px;">Đ/c chành: ${diaChiChanh}</span>
-          </div>
-        </div>
-      `;
-    }
-    window.onload = () => setTimeout(() => window.print(), 400);
+      // Số nhãn/tờ A4 (4 hoặc 5)
+      const soTo = parseInt(params.get("so_to"), 10);
+      const isFive = (soTo === 5);
+      const labelsPerPage = isFive ? 5 : 4;
+
+      if (isFive) {
+        document.getElementById("dynamic-page-style").innerHTML =
+          "@page { size: A4 portrait; margin: 5mm 10mm; }";
+        document.getElementById("print-container").classList.add("layout-5");
+      }
+      document.getElementById("layout-badge").textContent = "Khổ A4 (" + labelsPerPage + " nhãn/tờ)";
+
+      // Thông tin NƠI GỬI (lấy từ sheet ThongTin nếu có truyền qua URL, nếu không dùng mặc định)
+      const tenCty = (params.get("ten_cty") || "CÔNG TY CP SÁCH VÀ THIẾT BỊ GIÁO DỤC MIỀN NAM").trim().toUpperCase();
+      const diaChiCty = (params.get("dc_cty") || "231 Nguyễn Văn Cừ, P. Chợ Quán, TP.HCM").trim();
+      const diaChiKho = (params.get("dc_kho") || "").trim();
+      const dienThoaiCty = (params.get("dt_cty") || "").trim();
+      const qrFormLink = (params.get("qr_link") || "https://forms.gle/6CUXEEpGpKXiHg5Q9").trim();
+
+      // Thông tin NƠI NHẬN & CHÀNH XE (từ bảng DonViChanhXe)
+      const tenKH = (params.get("ten_kh") || "").trim().toUpperCase();
+      const diaChiKH = (params.get("dc_kh") || "").trim().toUpperCase();
+      const dienThoaiKH = (params.get("dt_kh") || "").trim().toUpperCase();
+
+      const tenChanh = (params.get("ten_chanh") || "").trim().toUpperCase();
+      const diaChiChanh = (params.get("dc_chanh") || "").trim().toUpperCase();
+      const dienThoaiChanh = (params.get("dt_chanh") || "").trim().toUpperCase();
+
+      // Ghép chuỗi chành xe đúng chuẩn: [tenChanh, diaChiChanh, dienThoaiChanh].filter(Boolean).join(" : ")
+      const thongTinChanhFull = [tenChanh, diaChiChanh, dienThoaiChanh].filter(Boolean).join(" : ");
+
+      const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=" + encodeURIComponent(qrFormLink);
+      const truckIcon = "https://cdn-icons-png.flaticon.com/512/709/709790.png";
+
+      const diaChiKhoHtml = diaChiKho ? ("<div>Địa chỉ kho : " + escapeHtml(diaChiKho) + "</div>") : "";
+      const dienThoaiCtyHtml = dienThoaiCty ? ("<div>Điện thoại : " + escapeHtml(dienThoaiCty) + "</div>") : "";
+
+      const singleLabelHtml =
+        '<div class="label-box">' +
+          '<div class="header-row">' +
+            '<div class="sender-info">' +
+              '<div class="sender-title"><u>NƠI GỬI :</u> <b>' + escapeHtml(tenCty) + '</b></div>' +
+              '<div class="sender-sub">' +
+                '<div>Địa chỉ : ' + escapeHtml(diaChiCty) + '</div>' +
+                diaChiKhoHtml +
+                dienThoaiCtyHtml +
+              '</div>' +
+            '</div>' +
+            '<div class="qr-box">' +
+              '<img src="' + qrUrl + '" alt="QR" />' +
+              '<div class="qr-caption">P.ánh thừa thiếu</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="receiver-label"><u>NƠI NHẬN :</u></div>' +
+          '<div class="receiver-name">' + escapeHtml(tenKH) + '</div>' +
+          '<div class="receiver-address">' + escapeHtml(diaChiKH) + '</div>' +
+          '<div class="receiver-contact">Người liên hệ : ' + escapeHtml(dienThoaiKH) + '</div>' +
+          '<div class="chanh-row">' +
+            '<img src="' + truckIcon + '" class="truck-icon" alt="Chành" />' +
+            '<div class="chanh-text">' + escapeHtml(thongTinChanhFull) + '</div>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById("print-container").innerHTML = new Array(labelsPerPage + 1).join(singleLabelHtml);
+
+      if (tenKH) {
+        document.title = "NhanChanh_" + tenKH.substring(0, 30);
+      }
+
+      // Đợi ảnh QR & icon xe tải tải xong rồi tự động bật hộp thoại In / Lưu PDF
+      window.addEventListener("load", function() {
+        setTimeout(function() {
+          window.print();
+        }, 500);
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&")
+          .replace(/</g, "<")
+          .replace(/>/g, ">")
+          .replace(/"/g, """);
+      }
+    })();
   </script>
 </body>
 </html>
