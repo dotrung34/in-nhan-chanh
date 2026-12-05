@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>In Nhãn Chành</title>
-  <style id="dynamic-page-style">
+  <style id="page-style">
     @page { size: A4 portrait; margin: 7mm 10mm; }
   </style>
   <style>
@@ -105,60 +105,37 @@
   <div class="sheet-a4" id="print-container">Đang tải dữ liệu nhãn chành...</div>
 
   <script>
-    function renderLabels() {
-      try {
-        var rawQuery = window.location.search || "";
-        if (!rawQuery && window.location.hash && window.location.hash.indexOf("?") !== -1) {
-          rawQuery = window.location.hash.substring(window.location.hash.indexOf("?"));
+    function getParam(name) {
+      var search = window.location.search || "";
+      if (!search && window.location.hash && window.location.hash.indexOf("?") !== -1) {
+        search = window.location.hash.slice(window.location.hash.indexOf("?"));
+      }
+      var query = search.replace(/^\?/, "");
+      if (!query) return "";
+      var pairs = query.split("&");
+      for (var i = 0; i < pairs.length; i++) {
+        var idx = pairs[i].indexOf("=");
+        if (idx === -1) continue;
+        var k = decodeURIComponent(pairs[i].slice(0, idx).replace(/\+/g, " "));
+        if (k === name) {
+          var rawVal = pairs[i].slice(idx + 1).replace(/\+/g, " ");
+          try {
+            return decodeURIComponent(rawVal).replace(/[\r\n]+/g, " ").trim();
+          } catch (e) {
+            return rawVal.replace(/[\r\n]+/g, " ").trim();
+          }
         }
-        var params = new URLSearchParams(rawQuery);
+      }
+      return "";
+    }
 
-        var soTo = parseInt(params.get("so_to"), 10);
-        var isFive = (soTo === 5);
-        var labelsPerPage = isFive ? 5 : 4;
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-        var container = document.getElementById("print-container");
-        if (isFive) {
-          document.getElementById("dynamic-page-style").innerHTML = "@page { size: A4 portrait; margin: 5mm 10mm; }";
-          container.classList.add("layout-5");
-        }
-        document.getElementById("layout-badge").textContent = "Khổ A4 (" + labelsPerPage + " nhãn/tờ)";
-
-        var tenCty = (params.get("ten_cty") || "CÔNG TY CP SÁCH VÀ THIẾT BỊ GIÁO DỤC MIỀN NAM").trim().toUpperCase();
-        var diaChiCty = (params.get("dc_cty") || "231 Nguyễn Văn Cừ, P.Chợ Quán, TP.HCM").trim();
-        var diaChiKho = (params.get("dc_kho") || "100 Man Thiện, P.Tăng Nhơn Phú, TP.HCM").trim();
-        var dienThoaiCty = (params.get("dt_cty") || "0908 111 226").trim();
-        var qrFormLink = (params.get("qr_link") || "https://forms.gle/6CUXEEpGpKXiHg5Q9").trim();
-
-        var tenKH = (params.get("ten_kh") || "").trim().toUpperCase();
-        var diaChiKH = (params.get("dc_kh") || "").trim().toUpperCase();
-        var dienThoaiKH = (params.get("dt_kh") || "").trim().toUpperCase();
-
-        var tenChanh = (params.get("ten_chanh") || "").trim().toUpperCase();
-        var diaChiChanh = (params.get("dc_chanh") || "").trim().toUpperCase();
-        var dienThoaiChanh = (params.get("dt_chanh") || "").trim().toUpperCase();
-
-        var chanhParts = [];
-        if (tenChanh) chanhParts.push(tenChanh);
-        if (diaChiChanh) chanhParts.push(diaChiChanh);
-        if (dienThoaiChanh) chanhParts.push(dienThoaiChanh);
-        var thongTinChanhFull = chanhParts.join(" : ");
-
-        var qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=" + encodeURIComponent(qrFormLink);
-        var truckIcon = "https://cdn-icons-png.flaticon.com/512/709/709790.png";
-
-        var diaChiKhoHtml = diaChiKho ? ("<div>Địa chỉ kho : " + esc(diaChiKho) + "</div>") : "";
-        var dienThoaiCtyHtml = dienThoaiCty ? ("<div>Điện thoại : " + esc(dienThoaiCty) + "</div>") : "";
-
-        var singleLabel =
-          '<div class="label-box">' +
-            '<div class="header-row">' +
-              '<div class="sender-info">' +
-                '<div class="sender-title"><u>NƠI GỬI :</u> <b>' + esc(tenCty) + '</b></div>' +
-                '<div class="sender-sub">' +
-                  '<div>Địa chỉ : ' + esc(diaChiCty) + '</div>' +
-                  diaChiKhoHtml +
-                  dienThoaiCtyHtml +
-                '</div>' +
-              '</div>' +
-              '<div class="qr-box">'
+    function init() {
+      var container = document.
