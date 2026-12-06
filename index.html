@@ -8,6 +8,7 @@
     @page { size: A4 portrait; margin: 7mm 10mm; }
   </style>
   <style>
+    * { box-sizing: border-box; }
     body {
       font-family: Arial, Helvetica, sans-serif;
       margin: 0;
@@ -23,9 +24,10 @@
       color: #fff;
       padding: 10px 16px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
     .btn-print {
@@ -38,26 +40,29 @@
       border: none;
       border-radius: 6px;
     }
+    .btn-print:active { background: #0369a1; }
+    .badge { font-size: 13px; }
+    .status { font-size: 12px; color: #38bdf8; }
+
     .sheet-a4 {
       width: 210mm;
       min-height: 297mm;
       margin: 12px auto;
       background: #fff;
       padding: 7mm 10mm;
-      box-sizing: border-box;
       box-shadow: 0 4px 12px rgba(0,0,0,0.12);
     }
     .sheet-a4.layout-5 { padding: 5mm 10mm; }
 
-    /* 4 NHÃN / TỜ A4 */
+    /* ================= BỐ CỤC 4 NHÃN / TỜ A4 ================= */
     .label-box {
       height: 66mm;
       border-bottom: 1.5px solid #000;
       padding: 2.5mm 0;
-      box-sizing: border-box;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
     }
     .label-box:last-child { border-bottom: none; }
     .header-row { display: flex; justify-content: space-between; align-items: flex-start; }
@@ -74,8 +79,8 @@
     .truck-icon { width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; }
     .chanh-text { font-size: 12px; font-weight: bold; line-height: 1.3; text-transform: uppercase; }
 
-    /* 5 NHÃN / TỜ A4 */
-    .layout-5 .label-box { height: 54.5mm; padding: 1.5mm 0; overflow: hidden; }
+    /* ================= BỐ CỤC 5 NHÃN / TỜ A4 ================= */
+    .layout-5 .label-box { height: 54.5mm; padding: 1.5mm 0; }
     .layout-5 .sender-title { font-size: 12px; }
     .layout-5 .sender-sub { font-size: 10px; margin-left: 16px; margin-top: 1px; line-height: 1.22; }
     .layout-5 .qr-box { width: 74px; }
@@ -89,18 +94,25 @@
     .layout-5 .truck-icon { width: 21px; height: 21px; }
     .layout-5 .chanh-text { font-size: 10.5px; line-height: 1.2; }
 
+    /* ================= CHẾ ĐỘ IN & XUẤT PDF ================= */
     @media print {
       body { background: #fff; }
       .toolbar { display: none !important; }
-      .sheet-a4 { width: 100%; min-height: auto; margin: 0; padding: 0 !important; box-shadow: none; }
+      .sheet-a4 {
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 0 !important;
+        box-shadow: none;
+      }
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
     <button class="btn-print" onclick="window.print()">🖨️ IN NHÃN / LƯU FILE PDF</button>
-    <span id="layout-badge" style="font-size: 13px;">Khổ A4</span>
-    <span id="drive-status" style="font-size: 12px; color: #38bdf8;"></span>
+    <span class="badge" id="layout-badge">Khổ A4</span>
+    <span class="status" id="drive-status"></span>
   </div>
 
   <div class="sheet-a4" id="print-container">Đang tải dữ liệu nhãn chành...</div>
@@ -108,54 +120,62 @@
   <script>
     var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzr4iD_dupzxsgLe8M0u89Ih684x9hj3jfdVbs7MNygt4yqw45nGexLLA-48p6dO7Ux/exec";
 
-    function getParam(name) {
-      var search = window.location.search || "";
-      if (!search && window.location.hash && window.location.hash.indexOf("?") !== -1) {
-        search = window.location.hash.slice(window.location.hash.indexOf("?"));
+    function safeDecode(str) {
+      try {
+        return decodeURIComponent(str);
+      } catch (e) {
+        try { return unescape(str); } catch (e2) { return str; }
       }
-      var query = search.replace(/^\?/, "");
-      if (!query) return "";
-      var pairs = query.split("&");
-      for (var i = 0; i < pairs.length; i++) {
-        var idx = pairs[i].indexOf("=");
-        if (idx === -1) continue;
-        var k = decodeURIComponent(pairs[i].slice(0, idx).replace(/\+/g, " "));
-        if (k === name) {
-          var rawVal = pairs[i].slice(idx + 1).replace(/\+/g, " ");
-          try {
-            return decodeURIComponent(rawVal).replace(/[\r\n]+/g, " ").trim();
-          } catch (e) {
-            return rawVal.replace(/[\r\n]+/g, " ").trim();
+    }
+
+    function getParam(name) {
+      try {
+        var search = window.location.search || "";
+        if (!search && window.location.hash && window.location.hash.indexOf("?") !== -1) {
+          search = window.location.hash.slice(window.location.hash.indexOf("?"));
+        }
+        var query = search.replace(/^\?/, "");
+        if (!query) return "";
+        var pairs = query.split("&");
+        for (var i = 0; i < pairs.length; i++) {
+          var idx = pairs[i].indexOf("=");
+          if (idx === -1) continue;
+          var k = safeDecode(pairs[i].slice(0, idx).replace(/\+/g, " "));
+          if (k === name) {
+            var rawVal = pairs[i].slice(idx + 1).replace(/\+/g, " ");
+            return safeDecode(rawVal).replace(/[\r\n]+/g, " ").trim();
           }
         }
-      }
+      } catch (err) {}
       return "";
     }
 
     function esc(str) {
+      var q = String.fromCharCode(34);
       return String(str || "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
+        .split("&").join("&")
+        .split("<").join("<")
+        .split(">").join(">")
+        .split(q).join(""");
     }
 
-    function triggerSavePdfToDrive(maChanh, isFive) {
+    function savePdfToDriveBackground(maChanh, isFive) {
       if (!maChanh || !APPS_SCRIPT_URL) return;
       var actionName = isFive ? "IN_NHAN_CHANH_5" : "IN_NHAN_CHANH";
       var callUrl = APPS_SCRIPT_URL + "?action=" + actionName + "&machanh=" + encodeURIComponent(maChanh);
+      var statusEl = document.getElementById("drive-status");
 
-      document.getElementById("drive-status").textContent = "• Đang lưu PDF vào Drive...";
+      statusEl.textContent = "• Đang lưu PDF vào Drive...";
       fetch(callUrl, { mode: "no-cors" })
         .then(function() {
-          document.getElementById("drive-status").textContent = "• Đã gửi lệnh lưu Drive";
+          statusEl.textContent = "• Đã gửi lệnh lưu Drive";
         })
         .catch(function() {
-          document.getElementById("drive-status").textContent = "";
+          statusEl.textContent = "";
         });
     }
 
-    function init() {
+    function renderPage() {
       var container = document.getElementById("print-container");
       try {
         var soTo = parseInt(getParam("so_to"), 10);
@@ -231,16 +251,16 @@
           document.title = "NhanChanh_" + tenKH.slice(0, 30);
         }
 
-        triggerSavePdfToDrive(maChanh, isFive);
+        savePdfToDriveBackground(maChanh, isFive);
       } catch (e) {
-        container.innerHTML = '<div style="color:red;padding:20px;font-weight:bold;">Lỗi: ' + e.message + '</div>';
+        container.innerHTML = '<div style="color:red;padding:20px;font-weight:bold;">Lỗi hiển thị: ' + e.message + '</div>';
       }
     }
 
-    init();
-    window.onload = function() {
+    renderPage();
+    window.addEventListener("load", function() {
       setTimeout(function() { window.print(); }, 600);
-    };
+    });
   </script>
 </body>
 </html>
