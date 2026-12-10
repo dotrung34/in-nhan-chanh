@@ -12,7 +12,7 @@
     * {
       box-sizing: border-box;
     }
-    body { 
+    html, body { 
       font-family: Arial, sans-serif; 
       margin: 0; 
       padding: 0; 
@@ -39,7 +39,8 @@
     }
     .page { 
       width: 198mm; 
-      height: 285mm; 
+      /* Giảm từ 285mm xuống 282mm để tránh lỗi trình duyệt tự đẻ thêm trang trắng */
+      height: 282mm; 
       margin: 8px auto; 
       background: #fff; 
       padding: 0;
@@ -57,8 +58,8 @@
       break-inside: avoid;
     }
 
-    /* 1. CHẾ ĐỘ 2 NHÃN (2 KHỔ A5 NGANG KHÍT TRANG A4 - CHỮ CỰC ĐẠI) */
-    .count-2 .label-box { height: 140.5mm; padding: 14px 20px; margin-bottom: 4mm; }
+    /* 1. CHẾ ĐỘ 2 NHÃN */
+    .count-2 .label-box { height: 139mm; padding: 14px 20px; }
     .count-2 .header { font-size: 14.5px; padding-bottom: 6px; }
     .count-2 .customer { font-size: 48px; line-height: 1.2; letter-spacing: -0.3px; }
     .count-2 .info { font-size: 35px; line-height: 1.25; }
@@ -67,7 +68,7 @@
     .count-2 .chanh-dc { font-size: 16.5px; }
 
     /* 2. CHẾ ĐỘ 4 NHÃN */
-    .count-4 .label-box { height: 69mm; padding: 8px 14px; margin-bottom: 2.5mm; }
+    .count-4 .label-box { height: 68.5mm; padding: 8px 14px; }
     .count-4 .header { font-size: 11.5px; }
     .count-4 .customer { font-size: 24px; }
     .count-4 .info { font-size: 15px; }
@@ -76,7 +77,7 @@
     .count-4 .chanh-dc { font-size: 12.5px; }
 
     /* 3. CHẾ ĐỘ 5 NHÃN */
-    .count-5 .label-box { height: 55mm; padding: 6px 12px; margin-bottom: 2mm; }
+    .count-5 .label-box { height: 54.5mm; padding: 6px 12px; }
     .count-5 .header { font-size: 11px; }
     .count-5 .customer { font-size: 20px; }
     .count-5 .info { font-size: 14px; }
@@ -84,7 +85,14 @@
     .count-5 .chanh-box { font-size: 13px; }
     .count-5 .chanh-dc { font-size: 11.5px; }
 
-    .label-box:last-child { margin-bottom: 0; }
+    /* 4. CHẾ ĐỘ 6 NHÃN (MỚI THÊM) */
+    .count-6 .label-box { height: 45mm; padding: 4px 10px; border-width: 1.8px; }
+    .count-6 .header { font-size: 10px; }
+    .count-6 .customer { font-size: 17px; }
+    .count-6 .info { font-size: 12.5px; }
+    .count-6 .phone-highlight { font-size: 14px; }
+    .count-6 .chanh-box { font-size: 11.5px; padding-top: 2px; }
+    .count-6 .chanh-dc { font-size: 10.5px; }
 
     .header { 
       border-bottom: 1.2px solid #000; 
@@ -113,13 +121,17 @@
     .chanh-dc { font-weight: normal; }
 
     @media print {
-      body { background: #fff; }
+      html, body { 
+        background: #fff; 
+        height: 282mm;
+        overflow: hidden;
+      }
       .no-print { display: none; }
       .page { 
         margin: 0; 
         padding: 0; 
         width: 100%; 
-        height: 285mm;
+        height: 282mm;
       }
     }
   </style>
@@ -145,10 +157,12 @@
     const container = document.getElementById('container');
     if (count <= 2) {
       container.classList.add('count-2');
-    } else if (count >= 5) {
+    } else if (count === 3 || count === 4) {
+      container.classList.add('count-4');
+    } else if (count === 5) {
       container.classList.add('count-5');
     } else {
-      container.classList.add('count-4');
+      container.classList.add('count-6');
     }
 
     let html = '';
