@@ -40,17 +40,17 @@
     body.mode-nhan {
       font-family: Arial, sans-serif;
     }
-    /* Chiều cao chuẩn 268mm giúp vừa khít 1 trang A4 trên mọi máy in, kể cả khi bật Header/Footer & Lề mặc định */
     .mode-nhan .page-nhan { 
-      width: 194mm; 
-      height: 268mm; 
+      width: 210mm; 
+      height: 296mm; 
       margin: 8px auto; 
       background: #fff; 
-      padding: 0;
+      padding: 6mm 8mm;
       display: flex;
       flex-direction: column;
       gap: 3.5mm;
       overflow: hidden;
+      box-shadow: 0 0 8px rgba(0,0,0,0.15);
     }
     .label-box { 
       flex: 1; /* Tự động chia đều chiều cao trang, không bao giờ tràn */
@@ -230,7 +230,7 @@
        ========================================= */
     @page { 
       size: A4 portrait; 
-      margin: 6mm; 
+      margin: 0mm; /* Đặt 0mm để tắt hoàn toàn Header/Footer mặc định của Chrome/Cốc Cốc */
     }
     @media print {
       html, body { 
@@ -240,25 +240,27 @@
       }
       .no-print { display: none !important; }
       
-      html:has(body.mode-nhan), body.mode-nhan {
-        height: 268mm !important;
-        max-height: 268mm !important;
+      html:has(body.mode-nhan), body.mode-nhan, body.mode-nhan #app {
+        width: 210mm !important;
+        height: 296mm !important; /* Nhỏ hơn 297mm của A4 đúng 1mm để không bao giờ nhảy trang */
+        max-height: 296mm !important;
         overflow: hidden !important;
       }
       .mode-nhan .page-nhan { 
         margin: 0 !important; 
-        padding: 0 !important; 
-        width: 100% !important; 
-        height: 268mm !important;
-        max-height: 268mm !important;
+        padding: 6mm 8mm !important; /* Chuyển lề giấy từ @page vào padding bên trong */
+        width: 210mm !important; 
+        height: 296mm !important;
+        max-height: 296mm !important;
+        box-shadow: none !important;
         page-break-after: avoid !important;
         break-after: avoid !important;
       }
       .mode-phieu .page-phieu {
         margin: 0;
-        padding: 4mm 6mm;
+        padding: 10mm 12mm; /* Bù lại lề cho phiếu giao nhận vì @page đã về 0mm */
         width: 100%;
-        min-height: 278mm;
+        min-height: 290mm;
         box-shadow: none;
       }
     }
