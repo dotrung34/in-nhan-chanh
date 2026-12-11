@@ -3,17 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đang In Nhãn Chành</title>
+  <title>Hệ Thống In Ấn</title>
   <style>
-    @page { 
-      size: A4 portrait; 
-      margin: 6mm; 
-    }
     * {
       box-sizing: border-box;
     }
     html, body { 
-      font-family: Arial, sans-serif; 
       margin: 0; 
       padding: 0; 
       background: #f0f0f0; 
@@ -26,6 +21,7 @@
       position: sticky; 
       top: 0; 
       z-index: 100;
+      font-family: Arial, sans-serif;
     }
     .btn { 
       padding: 8px 18px; 
@@ -37,9 +33,15 @@
       border: none; 
       border-radius: 6px; 
     }
-    .page { 
+
+    /* =========================================
+       PHẦN 1: CSS CHO IN NHÃN CHÀNH (MẶC ĐỊNH)
+       ========================================= */
+    body.mode-nhan {
+      font-family: Arial, sans-serif;
+    }
+    .mode-nhan .page-nhan { 
       width: 198mm; 
-      /* Giảm từ 285mm xuống 282mm để tránh lỗi trình duyệt tự đẻ thêm trang trắng */
       height: 282mm; 
       margin: 8px auto; 
       background: #fff; 
@@ -85,7 +87,7 @@
     .count-5 .chanh-box { font-size: 13px; }
     .count-5 .chanh-dc { font-size: 11.5px; }
 
-    /* 4. CHẾ ĐỘ 6 NHÃN (MỚI THÊM) */
+    /* 4. CHẾ ĐỘ 6 NHÃN */
     .count-6 .label-box { height: 45mm; padding: 4px 10px; border-width: 1.8px; }
     .count-6 .header { font-size: 10px; }
     .count-6 .customer { font-size: 17px; }
@@ -106,12 +108,8 @@
       text-transform: uppercase; 
       line-height: 1.15;
     }
-    .info { 
-      line-height: 1.2;
-    }
-    .phone-highlight {
-      font-weight: bold;
-    }
+    .info { line-height: 1.2; }
+    .phone-highlight { font-weight: bold; }
     .chanh-box { 
       padding-top: 3px; 
       border-top: 1.2px dashed #000; 
@@ -120,71 +118,353 @@
     }
     .chanh-dc { font-weight: normal; }
 
+    /* =========================================
+       PHẦN 2: CSS CHO PHIẾU GIAO NHẬN
+       ========================================= */
+    body.mode-phieu {
+      font-family: "Times New Roman", Times, serif;
+      color: #000;
+      font-size: 13.5px;
+    }
+    .mode-phieu .page-phieu {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 10px auto;
+      background: #fff;
+      padding: 10mm 12mm;
+      box-shadow: 0 0 8px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .company-header { line-height: 1.35; }
+    .company-name {
+      color: #1d4ed8;
+      font-weight: bold;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+    .dept-name {
+      color: #1d4ed8;
+      font-weight: bold;
+      font-size: 13.5px;
+      margin-left: 115px;
+    }
+    .bank-info { font-size: 13px; margin-top: 2px; }
+    .bank-info span { display: inline-block; width: 90px; }
+    .doc-title-wrap { text-align: center; margin: 8px 0 12px 0; }
+    .doc-title {
+      color: #881337;
+      font-size: 20px;
+      font-weight: bold;
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+    .doc-date {
+      color: #1d4ed8;
+      font-style: italic;
+      font-size: 13.5px;
+      margin-top: 2px;
+    }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+    }
+    .meta-table td { padding: 2.5px 4px; vertical-align: top; }
+    .meta-label { width: 70px; white-space: nowrap; }
+    .meta-right-label { width: 105px; white-space: nowrap; padding-left: 15px !important; }
+    .bold { font-weight: bold; }
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .items-table th, .items-table td {
+      border: 1px solid #000;
+      padding: 4px 5px;
+    }
+    .items-table th {
+      background-color: #f1f5f9;
+      font-weight: bold;
+      text-align: center;
+    }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .text-left { text-align: left; }
+    .code-col { word-break: break-all; max-width: 95px; font-size: 11.5px; }
+    .total-row td { font-weight: bold; background-color: #f8fafc; }
+    .sign-date {
+      text-align: right;
+      font-style: italic;
+      margin: 14px 25px 6px 0;
+      font-size: 13.5px;
+    }
+    .sign-table {
+      width: 100%;
+      text-align: center;
+      font-weight: bold;
+      font-size: 13.5px;
+      margin-bottom: 90px;
+    }
+    .sign-table td { width: 33.33%; }
+    .footer-note {
+      font-style: italic;
+      font-size: 13px;
+      line-height: 1.4;
+      margin-top: auto;
+    }
+    .footer-note u { font-weight: bold; }
+
+    /* =========================================
+       CẤU HÌNH IN ẤN CHUNG
+       ========================================= */
+    @page { 
+      size: A4 portrait; 
+      margin: 6mm; 
+    }
     @media print {
-      html, body { 
-        background: #fff; 
+      html, body { background: #fff; }
+      .no-print { display: none; }
+      body.mode-nhan, body.mode-nhan html {
         height: 282mm;
         overflow: hidden;
       }
-      .no-print { display: none; }
-      .page { 
+      .mode-nhan .page-nhan { 
         margin: 0; 
         padding: 0; 
         width: 100%; 
         height: 282mm;
+      }
+      .mode-phieu .page-phieu {
+        margin: 0;
+        padding: 4mm 6mm;
+        width: 100%;
+        min-height: 282mm;
+        box-shadow: none;
       }
     }
   </style>
 </head>
 <body>
   <div class="no-print">
-    <button class="btn" onclick="window.print()">🖨️ IN NHÃN / LƯU PDF</button>
+    <button class="btn" id="btnPrint" onclick="window.print()">🖨️ IN / LƯU PDF</button>
   </div>
-  <div class="page" id="container"></div>
+  
+  <div id="app"></div>
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const count = parseInt(params.get('so_to')) || 4;
-    const donViGui = params.get('dv_gui') || 'CTY CP SÁCH & TBGD MIỀN NAM - ĐIỆN THOẠI: (028)38300312 - 0909400312 ';
-    
-    const tenKH = params.get('ten_kh') || '';
-    const diaChiKH = params.get('dc_kh') || '';
-    const sdtKH = params.get('dt_kh') || '';
-    const tenChanh = params.get('ten_chanh') || '';
-    const diaChiChanh = params.get('dc_chanh') || '';
-    const sdtChanh = params.get('dt_chanh') || '';
+    const loai = params.get('loai') || 'nhan'; // Mặc định là 'nhan' để không ảnh hưởng nút cũ
+    const app = document.getElementById('app');
+    const btnPrint = document.getElementById('btnPrint');
 
-    const container = document.getElementById('container');
-    if (count <= 2) {
-      container.classList.add('count-2');
-    } else if (count === 3 || count === 4) {
-      container.classList.add('count-4');
-    } else if (count === 5) {
-      container.classList.add('count-5');
-    } else {
-      container.classList.add('count-6');
-    }
+    if (loai === 'phieu') {
+      // ==========================================
+      // CHẾ ĐỘ 2: IN PHIẾU GIAO NHẬN
+      // ==========================================
+      document.title = 'Đang In Phiếu Giao Nhận';
+      document.body.classList.add('mode-phieu');
+      btnPrint.textContent = '🖨️ IN PHIẾU GIAO NHẬN / LƯU PDF';
 
-    let html = '';
-    for (let i = 1; i <= count; i++) {
-      html += `
-        <div class="label-box">
-          <div class="header">
-            <strong>NGƯỜI GỬI:</strong> ${donViGui}
+      const fmt = (n) => {
+        if (n === '' || n === null || n === undefined || isNaN(n)) return '';
+        return Number(n).toLocaleString('vi-VN');
+      };
+
+      const ngayPhieu = params.get('ngay_phieu') || '';
+      const donVi = params.get('don_vi') || '';
+      const ghiChu = params.get('ghi_chu') || '';
+      const diaChi = params.get('dia_chi') || '';
+      const soHdtc = params.get('so_hdtc') || '';
+      const soNoiBo = params.get('so_noi_bo') || '';
+      const xuatKho = params.get('xuat_kho') || '';
+      const ngayKy = params.get('ngay_ky') || '';
+      const tenKho = params.get('ten_kho') || 'Kho thiết bị - hoá chất(TB)';
+
+      const rawItems = params.get('items') || '';
+      const rows = rawItems ? rawItems.split(';;') : [];
+
+      let tbodyHtml = '';
+      let tongSL = 0;
+      let tongHop = 0;
+      let tongTL = 0;
+
+      rows.forEach((rowStr, idx) => {
+        const cols = rowStr.split('||');
+        if (cols.length < 2) return;
+
+        const dienGiai = cols[0] || '';
+        const giaBia = cols[1] ? fmt(cols[1]) : '';
+        const maSach = cols[2] || '';
+        const sl = parseFloat(cols[3]) || 0;
+        const banHop = cols[4] ? fmt(cols[4]) : '';
+        const hopNguyen = parseFloat(cols[5]) || 0;
+        const banLe = parseFloat(cols[6]) || 0;
+        const trongLuong = parseFloat(cols[7]) || 0;
+        const viTri = cols[8] || '';
+
+        tongSL += sl;
+        tongHop += hopNguyen;
+        tongTL += trongLuong;
+
+        tbodyHtml += `
+          <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td class="text-left">${dienGiai}</td>
+            <td class="text-right">${giaBia}</td>
+            <td class="text-left code-col">${maSach}</td>
+            <td class="text-right">${sl ? fmt(sl) : ''}</td>
+            <td class="text-right">${banHop}</td>
+            <td class="text-right">${hopNguyen ? fmt(hopNguyen) : ''}</td>
+            <td class="text-right">${banLe ? fmt(banLe) : ''}</td>
+            <td class="text-right">${trongLuong ? fmt(trongLuong) : ''}</td>
+            <td class="text-center">${viTri}</td>
+          </tr>
+        `;
+      });
+
+      app.innerHTML = `
+        <div class="page-phieu">
+          <div>
+            <div class="company-header">
+              <div class="company-name">CÔNG TY CỔ PHẦN SÁCH VÀ THIẾT BỊ GIÁO DỤC MIỀN NAM</div>
+              <div class="dept-name">PHÒNG KHO VẬN</div>
+              <div class="bank-info"><span>Số tài khoản:</span> <strong>110000056118</strong></div>
+              <div class="bank-info"><span>Ngân hàng</span> <strong>NHTMCP Công Thương VN - CN3 - TPHCM</strong></div>
+            </div>
+
+            <div class="doc-title-wrap">
+              <h1 class="doc-title">PHIẾU GIAO NHẬN</h1>
+              <div class="doc-date">${ngayPhieu}</div>
+            </div>
+
+            <table class="meta-table">
+              <tr>
+                <td class="meta-label">Đơn vị:</td>
+                <td class="bold">${donVi}</td>
+                <td class="meta-right-label">Số HĐTC:</td>
+                <td class="bold">${soHdtc}</td>
+              </tr>
+              <tr>
+                <td class="meta-label">Ghi chú:</td>
+                <td class="bold">${ghiChu}</td>
+                <td class="meta-right-label">Số nội bộ:</td>
+                <td class="bold">${soNoiBo}</td>
+              </tr>
+              <tr>
+                <td class="meta-label">Địa chỉ:</td>
+                <td>${diaChi}</td>
+                <td class="meta-right-label">Xuất tại kho:</td>
+                <td class="bold">${xuatKho}</td>
+              </tr>
+            </table>
+
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th style="width: 32px;">STT</th>
+                  <th>DIỄN GIẢI</th>
+                  <th style="width: 65px;">Giá bìa</th>
+                  <th style="width: 95px;">Mã sách</th>
+                  <th style="width: 55px;">Số lượng</th>
+                  <th style="width: 52px;">Số<br>bản/hộp</th>
+                  <th style="width: 52px;">Số hộp<br>nguyên</th>
+                  <th style="width: 52px;">Số bản lẻ</th>
+                  <th style="width: 55px;">Tổng<br>trọng<br>lượng</th>
+                  <th style="width: 35px;">Vị<br>trí</th>
+                </tr>
+              </thead>
+              <tbody>${tbodyHtml}</tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td colspan="4" class="text-left" style="padding-left: 15px;">Tổng: ${tenKho}</td>
+                  <td class="text-right">${fmt(tongSL)}</td>
+                  <td></td>
+                  <td class="text-right">${fmt(tongHop)}</td>
+                  <td></td>
+                  <td class="text-right">${fmt(tongTL)}</td>
+                  <td></td>
+                </tr>
+                <tr class="total-row">
+                  <td colspan="4" class="text-center">TỔNG CỘNG</td>
+                  <td class="text-right">${fmt(tongSL)}</td>
+                  <td></td>
+                  <td class="text-right">${fmt(tongHop)}</td>
+                  <td></td>
+                  <td class="text-right">${fmt(tongTL)}</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <div class="sign-date">${ngayKy}</div>
+            <table class="sign-table">
+              <tr>
+                <td>NGƯỜI NHẬN</td>
+                <td>NGƯỜI GIAO</td>
+                <td>THỦ KHO</td>
+              </tr>
+            </table>
           </div>
-          <div class="customer">NGƯỜI NHẬN: ${tenKH}</div>
-          <div class="info"><strong>Địa chỉ:</strong> ${diaChiKH}</div>
-          <div class="info"><strong>Điện thoại:</strong> <span class="phone-highlight">${sdtKH}</span></div>
-          <div class="chanh-box">
-            CHÀNH XE: ${tenChanh} — ĐT: ${sdtChanh}<br>
-            <span class="chanh-dc">Đ/c chành: ${diaChiChanh}</span>
+
+          <div class="footer-note">
+            <div><u>Lưu ý:</u> Giải quyết thừa thiếu trong 03 ngày kể từ ngày nhận hàng.</div>
+            <div>Hân hạnh được phục vụ quý khách!</div>
           </div>
         </div>
       `;
-    }
-    container.innerHTML = html;
 
-    window.onload = () => setTimeout(() => window.print(), 400);
+    } else {
+      // ==========================================
+      // CHẾ ĐỘ 1: IN NHÃN CHÀNH (GIỮ NGUYÊN CŨ)
+      // ==========================================
+      document.title = 'Đang In Nhãn Chành';
+      document.body.classList.add('mode-nhan');
+      btnPrint.textContent = '🖨️ IN NHÃN / LƯU PDF';
+
+      const count = parseInt(params.get('so_to')) || 4;
+      const donViGui = params.get('dv_gui') || 'CTY CP SÁCH & TBGD MIỀN NAM - ĐIỆN THOẠI: (028)38300312 - 0909400312 ';
+      
+      const tenKH = params.get('ten_kh') || '';
+      const diaChiKH = params.get('dc_kh') || '';
+      const sdtKH = params.get('dt_kh') || '';
+      const tenChanh = params.get('ten_chanh') || '';
+      const diaChiChanh = params.get('dc_chanh') || '';
+      const sdtChanh = params.get('dt_chanh') || '';
+
+      let sizeClass = 'count-6';
+      if (count <= 2) {
+        sizeClass = 'count-2';
+      } else if (count === 3 || count === 4) {
+        sizeClass = 'count-4';
+      } else if (count === 5) {
+        sizeClass = 'count-5';
+      }
+
+      let html = `<div class="page-nhan ${sizeClass}">`;
+      for (let i = 1; i <= count; i++) {
+        html += `
+          <div class="label-box">
+            <div class="header">
+              <strong>NGƯỜI GỬI:</strong> ${donViGui}
+            </div>
+            <div class="customer">NGƯỜI NHẬN: ${tenKH}</div>
+            <div class="info"><strong>Địa chỉ:</strong> ${diaChiKH}</div>
+            <div class="info"><strong>Điện thoại:</strong> <span class="phone-highlight">${sdtKH}</span></div>
+            <div class="chanh-box">
+              CHÀNH XE: ${tenChanh} — ĐT: ${sdtChanh}<br>
+              <span class="chanh-dc">Đ/c chành: ${diaChiChanh}</span>
+            </div>
+          </div>
+        `;
+      }
+      html += `</div>`;
+      app.innerHTML = html;
+    }
+
+    window.onload = () => setTimeout(() => window.print(), 450);
   </script>
 </body>
 </html>
