@@ -256,7 +256,7 @@
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const loai = params.get('loai') || 'nhan'; // Mặc định là 'nhan' để không ảnh hưởng nút cũ
+    const loai = params.get('loai') || 'nhan';
     const app = document.getElementById('app');
     const btnPrint = document.getElementById('btnPrint');
 
@@ -272,6 +272,11 @@
         if (n === '' || n === null || n === undefined || isNaN(n)) return '';
         return Number(n).toLocaleString('vi-VN');
       };
+
+      // Thông tin lấy từ sheet ThongTin (có giá trị dự phòng)
+      const tenCty = (params.get('ten_cty') || 'CÔNG TY CỔ PHẦN SÁCH VÀ THIẾT BỊ GIÁO DỤC MIỀN NAM').trim();
+      const stk = (params.get('stk') || '110000056118').trim();
+      const nganHang = (params.get('ngan_hang') || 'NHTMCP Công Thương VN - CN3 - TPHCM').trim();
 
       const ngayPhieu = params.get('ngay_phieu') || '';
       const donVi = params.get('don_vi') || '';
@@ -329,10 +334,10 @@
         <div class="page-phieu">
           <div>
             <div class="company-header">
-              <div class="company-name">CÔNG TY CỔ PHẦN SÁCH VÀ THIẾT BỊ GIÁO DỤC MIỀN NAM</div>
+              <div class="company-name">${tenCty}</div>
               <div class="dept-name">PHÒNG KHO VẬN</div>
-              <div class="bank-info"><span>Số tài khoản:</span> <strong>110000056118</strong></div>
-              <div class="bank-info"><span>Ngân hàng</span> <strong>NHTMCP Công Thương VN - CN3 - TPHCM</strong></div>
+              <div class="bank-info"><span>Số tài khoản:</span> <strong>${stk}</strong></div>
+              <div class="bank-info"><span>Ngân hàng</span> <strong>${nganHang}</strong></div>
             </div>
 
             <div class="doc-title-wrap">
@@ -418,7 +423,7 @@
 
     } else {
       // ==========================================
-      // CHẾ ĐỘ 1: IN NHÃN CHÀNH (GIỮ NGUYÊN CŨ)
+      // CHẾ ĐỘ 1: IN NHÃN CHÀNH
       // ==========================================
       document.title = 'Đang In Nhãn Chành';
       document.body.classList.add('mode-nhan');
