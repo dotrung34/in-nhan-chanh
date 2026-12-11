@@ -40,13 +40,13 @@
     body.mode-nhan {
       font-family: Arial, sans-serif;
     }
-    /* Chiều cao 266mm giúp vừa khít 1 trang giấy dù máy in mặc định là Letter (279mm) hay A4 (297mm) */
+    /* Chiều cao 295mm tận dụng tối đa khổ giấy A4 (297mm) giúp các nhãn giãn đều, cân đối */
     .mode-nhan .page-nhan { 
       width: 210mm; 
-      height: 266mm; 
+      height: 295mm; 
       margin: 8px auto; 
       background: #fff; 
-      padding: 5mm 8mm;
+      padding: 6mm 8mm;
       display: flex;
       flex-direction: column;
       gap: 3.5mm;
@@ -87,23 +87,23 @@
 
     /* 3. CHẾ ĐỘ 5 NHÃN */
     .count-5 { gap: 2.8mm; }
-    .count-5 .label-box { padding: 5px 12px; }
-    .count-5 .header { font-size: 11px; }
-    .count-5 .customer { font-size: 19px; }
-    .count-5 .info { font-size: 13.5px; }
-    .count-5 .phone-highlight { font-size: 15.5px; }
-    .count-5 .chanh-box { font-size: 12.5px; }
-    .count-5 .chanh-dc { font-size: 11.5px; }
+    .count-5 .label-box { padding: 6px 12px; }
+    .count-5 .header { font-size: 11.5px; }
+    .count-5 .customer { font-size: 20px; }
+    .count-5 .info { font-size: 14px; }
+    .count-5 .phone-highlight { font-size: 16px; }
+    .count-5 .chanh-box { font-size: 13px; }
+    .count-5 .chanh-dc { font-size: 12px; }
 
     /* 4. CHẾ ĐỘ 6 NHÃN */
     .count-6 { gap: 2.2mm; }
-    .count-6 .label-box { padding: 3.5px 10px; border-width: 1.8px; }
-    .count-6 .header { font-size: 10px; }
-    .count-6 .customer { font-size: 16px; }
-    .count-6 .info { font-size: 12px; }
-    .count-6 .phone-highlight { font-size: 13.5px; }
-    .count-6 .chanh-box { font-size: 11px; padding-top: 2px; }
-    .count-6 .chanh-dc { font-size: 10px; }
+    .count-6 .label-box { padding: 4px 10px; border-width: 1.8px; }
+    .count-6 .header { font-size: 10.5px; }
+    .count-6 .customer { font-size: 17px; }
+    .count-6 .info { font-size: 12.5px; }
+    .count-6 .phone-highlight { font-size: 14px; }
+    .count-6 .chanh-box { font-size: 11.5px; padding-top: 2px; }
+    .count-6 .chanh-dc { font-size: 10.5px; }
 
     .header { 
       border-bottom: 1.2px solid #000; 
@@ -242,19 +242,19 @@
       }
       .no-print { display: none !important; }
       
-      /* Chiều cao 266mm vừa khít cả khổ Letter (279mm) lẫn A4 (297mm) */
+      /* Chiều cao 295mm khớp toàn bộ chiều cao khổ giấy A4 (297mm) */
       html:has(body.mode-nhan), body.mode-nhan, body.mode-nhan #app {
         width: 210mm !important;
-        height: 266mm !important; 
-        max-height: 266mm !important;
+        height: 295mm !important; 
+        max-height: 295mm !important;
         overflow: hidden !important;
       }
       .mode-nhan .page-nhan { 
         margin: 0 !important; 
-        padding: 5mm 8mm !important; /* Chuyển lề giấy từ @page vào padding bên trong */
+        padding: 6mm 8mm !important; /* Chuyển lề giấy từ @page vào padding bên trong */
         width: 210mm !important; 
-        height: 266mm !important;
-        max-height: 266mm !important;
+        height: 295mm !important;
+        max-height: 295mm !important;
         box-shadow: none !important;
         page-break-after: avoid !important;
         break-after: avoid !important;
@@ -263,7 +263,7 @@
         margin: 0;
         padding: 10mm 12mm; /* Bù lại lề cho phiếu giao nhận vì @page đã về 0mm */
         width: 100%;
-        min-height: 270mm;
+        min-height: 290mm;
         box-shadow: none;
       }
     }
