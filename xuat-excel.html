@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xuất Excel VsERP</title>
+  <!-- Thư viện tạo file .xlsx trực tiếp trên trình duyệt -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: #f4f6f8;
+      text-align: center;
+    }
+    .card {
+      background: #fff;
+      padding: 28px 32px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      max-width: 360px;
+      width: 90%;
+    }
+    h3 { margin-top: 0; color: #1a73e8; }
+    #status { color: #333; font-size: 15px; }
+    .btn {
+      display: none;
+      margin-top: 16px;
+      padding: 10px 20px;
+      background: #10b981;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3>Xuất Excel VsERP</h3>
+    <p id="status">Đang tải dữ liệu hóa đơn...</p>
+    <button id="btnDownload" class="btn">Tải lại file Excel</button>
+  </div>
+
+  <script>
+    // THAY LINK WEB APP APPS SCRIPT CỦA ANH VÀO ĐÂY
+    const APPS_SCRIPT_URL = "URL_WEB_APP_CUA_ANH";
+
+    const params = new URLSearchParams(window.location.search);
+    const idHoaDon = params.get("id") || "";
+    const statusEl = document.getElementById("status");
+    const btnDownload = document.getElementById("btnDownload");
+
+    let cachedWb = null;
+    let cachedFileName = "VsERP.xlsx";
+
+    function downloadExcel() {
+      if (cachedWb) XLSX.writeFile(cachedWb, cachedFileName);
+    }
+
+    btnDownload.addEventListener("click", downloadExcel);
+
+    if (!idHoaDon) {
+      statusEl.textContent = "❌ Thiếu mã hóa đơn (id) trên đường dẫn!";
+    } else {
+      fetch(`${APPS_SCRIPT_URL}?action=EXPORT_EXCEL_HD&id=${encodeURIComponent(idHoaDon)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.error) {
+            statusEl.textContent = "⚠️ " + data.error;
+            return;
+          }
+          // Tạo workbook & sheet bằng SheetJS
+          const wb = XLSX.utils.book_new();
+          const ws = XLSX.utils.aoa_to_sheet(data.rows);
+          XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+
+          cachedWb = wb;
+          cachedFileName = data.fileName || `VsERP_${idHoaDon}.xlsx`;
+
+          // Kích hoạt tải file .xlsx trực tiếp về máy/điện thoại
+          XLSX.writeFile(wb, cachedFileName);
+          statusEl.textContent = "✅ Đã xuất xong file: " + cachedFileName;
+          btnDownload.style.display = "inline-block";
+        })
+        .catch(err => {
+          statusEl.textContent = "❌ Lỗi kết nối dữ liệu: " + err.message;
+        });
+    }
+  </script>
+</body>
+</html>
